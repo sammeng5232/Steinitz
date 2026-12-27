@@ -1,0 +1,279 @@
+\documentclass[11pt,oneside,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage[letterpaper,textwidth=6.1in,textheight=9.1in,centering]{geometry}
+\usepackage[hidelinks,pdftitle={A 9/4 bound for the Euclidean Steinitz constant in dimension three}]{hyperref}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\supp}{\operatorname{supp}}
+\title[A bound for the Euclidean Steinitz constant]{A $9/4$ bound for the Euclidean Steinitz constant\\ in dimension three}
+\author{Zijun Meng}
+\date{27 December 2026}
+\subjclass[2020]{52A40, 46N10}
+\keywords{Steinitz lemma, rearrangement of vectors, partial sums, Euclidean ball}
+\begin{document}
+\begin{abstract}
+Every finite zero-sum family of vectors in the Euclidean unit ball of
+$\R^3$ admits an ordering with all partial sums of norm at most $9/4$.
+This improves the bound $7/3$ in Question~18.2 of \emph{Forgotten open
+questions}. More generally, we obtain $d^2/(d+1)$ in dimension $d\ge3$.
+The proof keeps a weighted representation of the remaining sum.
+When the next proposed step would leave the ball, a projection argument
+allows one other vector to be taken first. The full bound is formalized in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The rearrangement problem}
+A walk in Euclidean space returns to its starting point, and each step has
+length at most one. Reordering the steps preserves the endpoint but can
+change how far the walk travels from home. How small a ball about the
+starting point can we always keep the walk in?
+
+Write $\norm{\cdot}$ for the Euclidean norm. For a finite index set $I$ of size
+$N$, let $v_i\in\R^d$ satisfy $\norm{v_i}\le1$ and $\sum_{i\in I}v_i=0$.
+The indices distinguish repeated vectors. The Euclidean Steinitz constant
+$S(d)$ is the least $r$ such that every such family has an ordering
+$i_1,\ldots,i_N$ of $I$ with
+\[
+  \left\|\sum_{a=1}^{k} v_{i_a}\right\|\le r
+  \qquad(0\le k\le N).
+\]
+Question~18.2 of \cite[p.~38]{questions} asks whether either end of the
+interval $\sqrt{6}/2\le S(3)\le7/3$ can be improved. The lower bound comes
+from the construction of Damsteeg and Halperin \cite{dh}. The upper bound
+is the three-dimensional case of Sevast'yanov's $d-1+1/d$ bound for
+symmetric norms \cite[Corollary~2]{sev}. See \cite{ah} for background.
+
+\begin{theorem}\label{thm:main}
+For every integer $d\ge3$,
+\[
+ S(d)\le \frac{d^2}{d+1}=d-1+\frac1{d+1}.
+\]
+In particular, $S(3)\le 9/4$.
+\end{theorem}
+
+The improvement over the symmetric-norm estimate is $1/(d(d+1))$.
+It concerns explicit constants in fixed dimensions. For large $d$ the
+$O(\sqrt d)$ estimate of \cite{oai} has the optimal order of growth.
+The value of $S(3)$ is still undetermined.
+
+The proof separates the choice of a step from the decision to take it
+immediately. In \cite[Lemma~3]{sev}, Sevast'yanov removes one index at a time
+while maintaining a constraint on a weighted sum. Here the weights
+represent the sum of the remaining vectors exactly. We allow one step
+to be taken before its index is removed, and protect its weight in all
+subsequent changes of representation.
+
+In three dimensions the reason for the fraction $9/4$ is particularly
+simple. If a proposed step would leave the ball, the vector back to the
+origin from the proposed endpoint is a sum of at most three weighted
+steps. One of them contributes more than $3/4$ in the direction back.
+Taking that step first is safe. Keeping its weight at least $3/4$ then
+leaves at most $1/4$ of that step to account for, alongside at most two
+other unit vectors.
+
+\section{A weighted representation}
+For $R\subseteq I$ put $q_R=\sum_{i\in R}v_i$. We will remove indices from
+$R$ one at a time. Usually we take step $v_k$ when we remove $k$. At any time we allow at most
+one exception, an index $m$ whose step has already been taken but which is
+still in $R$. We call this index \emph{marked}. Our position is then
+$-q_R+v_m$ instead of $-q_R$.
+
+A \emph{representation} on $R$ is a vector of weights $x\in[0,1]^R$ with
+\[
+                  \sum_{i\in R}x_i v_i=q_R.
+\]
+Its support $\supp x$ consists of the indices of positive weight. Initially
+$R=I$ and $x=0$ works. A weight equal to one is especially useful. If
+$y_k=1$, then deleting $k$ from both sides leaves a representation on
+$R\setminus\{k\}$ with one fewer positive weight. The following lemma finds
+such a weight while protecting the weight of a designated index.
+
+\begin{lemma}\label{lem:move}
+Suppose $R\ne\varnothing$ has a representation $x$ with $|\supp x|\le d$.
+For any $j\in R$ there is a representation $y$ with
+\[
+   |\supp y|\le d+1,\qquad y_j\ge x_j,\qquad y_k=1
+   \quad\text{for some } k\in R .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $Az=\sum_{i\in R}z_i v_i$. Among representations supported on at most
+$d$ indices, choose $a$ maximizing $a_j$, breaking ties by minimizing
+$|S|$ for $S=\supp a$. A maximizer exists since the feasible set is a
+nonempty finite union of closed subsets of the cube. If any $a_i=1$,
+we are done. Assume henceforth that all $a_i<1$.
+
+We may assume that the vectors $v_i$ for $i\in S\setminus\{j\}$ are linearly
+independent. Otherwise a nonzero dependence $e$ supported there gives
+$Ae=0$ and $e_j=0$. Move from $a$ along $e$ until a moving coordinate
+first reaches zero or one. This is possible because every moving coordinate
+starts strictly between zero and one. Reaching one proves the lemma.
+Otherwise we have preserved $a_j$ and reduced the support, a contradiction.
+
+Next choose $u$ satisfying
+\[
+ Au=0,\qquad u_j>0,\qquad u_i\ge0\quad(i\notin S)
+\]
+so as to minimize the size of $T=S\cup\supp u$, where for a signed vector
+the support means the set of nonzero coordinates. For instance, $\mathbf{1}-a$ satisfies the
+three conditions since $A\mathbf{1}=Aa=q_R$. We claim $|T|\le d+1$. Indeed, if $|T|>d+1$,
+there is a nonzero dependence $e$ supported on $T\setminus\{j\}$. By the
+independence just proved, $e$ is nonzero somewhere outside $S$. Choose its
+sign so that some such entry is positive. With
+\[
+        \lambda=\min_{\substack{i\in T\setminus S\\ e_i>0}}\frac{u_i}{e_i},
+\]
+the direction $u-\lambda e$ still satisfies the three conditions and
+vanishes at an additional index outside $S$, contradicting minimality.
+
+Finally move from $a$ along $u$ until a moving coordinate first hits zero
+or one. The sign condition permits a positive move, and $u_j>0$ makes
+the stopping time finite. The new representation is supported on $T$ and
+its $j$th weight has increased. If no weight has reached one, at least one
+index of $T$ has disappeared, leaving at most $d$ positive weights.
+This contradicts maximality of $a_j$.
+\end{proof}
+
+\newpage
+\section{Choosing the order}
+Take $t=d/(d+1)$ and $r=d^2/(d+1)$. A mark of weight at least $t$
+contributes at most $1-t$ to the norm bound, giving $d-t$ in total.
+A projection estimate will find a mark whenever the norm exceeds $dt$.
+These thresholds agree, since
+\begin{equation}\label{eq:params}
+              d-t=dt=r,\qquad tr\ge\frac32 ,
+\end{equation}
+with the inequality following from $t\ge3/4$ and $r\ge9/4$.
+
+\begin{lemma}\label{lem:geometry}
+Suppose $x$ is a representation on $R$ with $|\supp x|\le d$. Write $q=q_R$.
+\begin{enumerate}
+\item If $m\in R$ and $x_m\ge t$, then $\norm{-q+v_m}\le r$.
+\item If $\norm q>r$, there is an $m\in R$ satisfying
+\[
+                 x_m\ge t \quad\text{and}\quad
+                 \ip{q}{v_m}\ge t\norm q.
+\]
+For this $m$, if $\norm w\le1$ and $p=-w-q$, then
+$\norm{p+v_m}\le\norm p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For the first assertion, isolate the term with index $m$. Then
+\[
+ \norm{-q+v_m}
+ \le (1-x_m)\norm{v_m}+\sum_{i\in\supp x\setminus\{m\}}x_i\norm{v_i}
+ \le 1-t+(d-1)=r .
+\]
+For the second, project onto $e=q/\norm q$. The sum
+\[
+       \sum_{i\in\supp x}x_i\ip{e}{v_i}=\norm q>dt
+\]
+has at most $d$ terms. Some product exceeds $t$. Both factors are at most
+one and the first is nonnegative, so both exceed $t$. For this index $m$,
+\[
+    \ip p{v_m}=-\ip w{v_m}-\ip q{v_m}
+      \le 1-t\norm q \le -\tfrac12
+\]
+by \eqref{eq:params}. Thus
+$\norm{p+v_m}^2=\norm p^2+2\ip p{v_m}+\norm{v_m}^2\le\norm p^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We prove by induction on $|R|$ that the walk can be completed from either
+of the following states, given a representation $x$ on $R$ supported on at
+most $d$ indices.
+\begin{itemize}
+\item \emph{Unmarked.} The unused indices are $R$, the position is
+$p=-q_R$, and $\norm p\le r$.
+\item \emph{Marked.} For some $m\in R$ with $x_m\ge t$, the unused
+indices are $R\setminus\{m\}$ and the position is $p=-q_R+v_m$.
+Lemma~\ref{lem:geometry}(1) gives $\norm p\le r$.
+\end{itemize}
+Completion means taking precisely the unused steps, keeping every position
+in the ball of radius $r$ about zero. The case $R=\varnothing$ is immediate.
+
+For nonempty $R$, apply Lemma~\ref{lem:move}, choosing $j=m$ if there
+is a mark and choosing $j$ arbitrarily otherwise. Take the resulting $y$
+and any $k$ with $y_k=1$. Put $R'=R\setminus\{k\}$ and $q=q_{R'}$.
+The restriction of $y$ to $R'$ represents $q$ on at most $d$ indices.
+
+\emph{If there is a mark $m$,} we have $y_m\ge x_m\ge t$. If $k=m$, we
+simply clear the mark and pass to the unmarked state on $R'$. The position
+does not change, since $-q_R+v_m=-q$. If $k\ne m$, take step $v_k$.
+The new position is $-q+v_m$, so we are in the marked state on $R'$.
+In both cases induction applies.
+
+\emph{If there is no mark,} taking $v_k$ would give $p+v_k=-q$.
+When $\norm q\le r$ we do this and continue unmarked on $R'$. Otherwise
+apply Lemma~\ref{lem:geometry}(2) on $R'$ with $w=v_k$. It gives an index
+$m\in R'$ with $y_m\ge t$. Take $v_m$ first and $v_k$ second. At the
+intermediate position $\norm{p+v_m}\le\norm p\le r$, and after the two
+steps the position is $-q+v_m$. This is the marked state on $R'$, with
+unused indices exactly $R'\setminus\{m\}$.
+
+Every transition decreases $|R|$, even when a mark is cleared without a
+step. Starting with $R=I$, all weights zero and no mark proves the theorem.
+\end{proof}
+
+\subsection*{An example of the two-step choice}
+Let $e$ be a unit vector in $\R^3$ and consider three copies each of $e$
+and $-e$. Suppose two steps $-e$ have been taken. The position is $-2e$,
+and the four remaining steps are $-e,e,e,e$. Their sum $2e$ has the
+representation $(0,1,1,0)$. The new weights $(1,1,1,1)$ satisfy
+Lemma~\ref{lem:move}. Removing the first index and taking its step at once
+would put the walk at $-3e$. Taking a positive step first brings the
+walk to $-e$, and the negative step then returns it to $-2e$.
+All three positive indices are still in $R'$, but one is marked. Only
+two positive steps remain to be taken.
+
+\section*{Formal verification}
+The accompanying Lean~4 development proves Theorem~\ref{thm:main} for
+finite families in real inner product spaces of dimension at most $d$.
+The lemma \texttt{Steinitz.sparse\_step} is in \texttt{SparseStep.lean}.
+The file \texttt{Steinitz.lean} proves \texttt{Steinitz.euclidean\_steinitz}
+and its specialization \texttt{Steinitz.steinitz\_three}. The latter asserts the existence of a
+list $L$ of indices satisfying the following three conditions.
+\begin{enumerate}
+\item \texttt{L.Nodup} ensures that no index occurs twice.
+\item \texttt{L.toFinset = univ} ensures that every index occurs.
+\item For every natural number $n$, the vectors indexed by the first
+$n$ entries of $L$ have sum of Euclidean norm at most $9/4$.
+\end{enumerate}
+The axiom audit reports only propositional extensionality, classical
+choice and quotient soundness. The project pins Lean~4.34.1 and mathlib.
+Run \texttt{lake build} in the project directory to check both files.
+
+\section*{Use of artificial intelligence}
+GPT-6.3 Astra is used to assist in this project, including selecting this question, developing the argument,
+searching for the cuts, writing the verification code and drafting the text.
+
+\begin{thebibliography}{5}
+\bibitem{questions}
+F. Alderliefste (coord.),
+\emph{Forgotten open questions}, Question~18, pp.~37--38,
+\href{https://hexagonmath.org/pdf/2612.07480v1\#page=38}{Hexagon 2612.07480v1} (2026).
+\bibitem{ah}
+G. Ambrus and R. Heck,
+\emph{A note on the Steinitz lemma},
+\href{https://doi.org/10.1112/mtk.70085}{Mathematika \textbf{72} (2026), no.~2, e70085}.
+\bibitem{dh}
+I. Damsteeg and I. Halperin,
+\emph{The Steinitz--Gross theorem on sums of vectors},
+Trans. Roy. Soc. Canada Sect. III \textbf{44} (1950), 31--35.
+\bibitem{oai}
+OpenAI, \emph{The Euclidean Steinitz--Bergstr\"om theorem},
+\href{https://github.com/openai/math/tree/main/preprints/The-Euclidean-Steinitz-Bergstrom-theorem-September-24-2026}{OpenAI Math Release}, preprint (2026).
+\bibitem{sev}
+S. V. Sevast'yanov,
+\emph{On the compact summation of vectors} (Russian),
+\href{https://www.mathnet.ru/eng/dm805}{Diskret. Mat. \textbf{3} (1991), no.~3, 66--72}.
+\end{thebibliography}
+\end{document}
